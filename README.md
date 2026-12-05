@@ -65,7 +65,7 @@ Or:
 specify init --here --integration claude
 ```
 
-Review any merge or overwrite prompts. Do not use `--force` blindly. For a non-interactive setup, add `--non-interactive` after reviewing the defaults. Use `--script py` if you specifically want Python scripts across platforms. If the local agent executable is absent because you are preparing a cloud-only repository, `--ignore-agent-tools` can skip the executable check; it does not install the coding agent itself.
+Review any merge or overwrite prompts. Do not use `--force` blindly. For a non-interactive setup, add `--non-interactive` after reviewing the defaults. For projects that will also run in Linux or cloud sessions, add `--script sh` so the installed Spec Kit scripts are bash scripts (`.specify/scripts/bash/`), which run on Linux, macOS and Git Bash, instead of PowerShell scripts that a cloud container may not have. Use `--script py` if you specifically want Python scripts across platforms. If the local agent executable is absent because you are preparing a cloud-only repository, `--ignore-agent-tools` can skip the executable check; it does not install the coding agent itself.
 
 ### Using both Codex and Claude Code
 
@@ -325,6 +325,14 @@ For Codex Cloud or Claude Code cloud sessions:
 4. Install the Specify CLI in the environment only if needed by the workflow. Use the same reviewed version as local development. Restricted network access may require installation during environment setup or prepackaged dependencies.
 5. Start a fresh session and ask the agent to verify it can read AGENTS.md, resolve the active feature, locate the installed skills and run the necessary checks.
 6. Paste the master prompt or resume prompt. Review and preserve resulting changes before switching agents.
+
+### Cloud session notes
+
+- **Script variant**: initialise Spec Kit with `--script sh` (see section 2) and commit the generated `.specify/scripts/bash/` files with their executable bit. Keep `*.sh text eol=lf` in `.gitattributes` so scripts do not get Windows line endings.
+- **Push first**: a cloud session starts from the pushed branch, so commit, push and merge the specifications and instruction files before starting it. Work one phase per session and review and merge each pull request before the next session.
+- **Git identity**: the cloud environment may commit under its own identity, which AGENTS.md section 10.1 forbids. Provide the owner identity through the environment's settings, for example `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`, and tell the agent in the prompt to use them. If the identity cannot be applied, the agent must report that and not push.
+- **Attribution**: keep `.claude/settings.json` with empty `commit` and `pull request` attribution so Claude Code cloud sessions add no AI footers.
+- **Tests that need services**: a cloud container may not run Docker, PostgreSQL or Redis. Tell the agent to leave such tasks unticked (`[~]`) with the reason, and rely on CI to run them after the push.
 
 Cloud interfaces may not expose every CLI skill or runtime feature. When the native command is unavailable, explicitly ask the agent to read the relevant installed skill instructions and follow the existing specifications manually. Do not pretend a skill ran if it did not.
 

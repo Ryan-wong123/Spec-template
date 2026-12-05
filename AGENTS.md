@@ -313,7 +313,7 @@ Before creating any commit:
 4. Check whether environment variables override the configured identity.
 5. Correct conflicting identity settings where permitted.
 
-Do not infer the owner's identity from previous commits or invent an email address. If the authorized identity is unavailable, continue implementation and verification but do not create or push incorrectly attributed commits.
+In cloud sessions, the owner identity is normally supplied through environment variables such as `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`; use those values and verify them as above. Do not infer the owner's identity from previous commits or invent an email address. If the authorized identity is unavailable, continue implementation and verification but do not create or push incorrectly attributed commits.
 
 #### Mandatory pre-push verification
 
