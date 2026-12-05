@@ -254,7 +254,7 @@ Autonomously implement all authorized, dependency-ready tasks. If approval is re
 
 For every task, implement the required functionality, run applicable tests and verification, review the task-related diff, resolve discovered issues, record actual evidence and immediately check off the corresponding task only after its completion criteria and required verification succeed. Leave blocked, failed or unverified tasks unchecked. Record blockers and continue independent eligible work where possible.
 
-Run the included structural policy validator at workspace initialization, after material Spec Kit artifact changes and at meaningful acceptance milestones, when available. Follow AGENTS.md for authorized Git identity setup and outgoing commit validation. Do not treat structural validation as a substitute for project tests.
+Perform the mandatory agent-driven policy validation defined in AGENTS.md at workspace initialization, after material Spec Kit artifact changes, at meaningful acceptance milestones and before authorized publication. Inspect specification consistency, task identifiers, checkbox formatting, completion evidence and applicable Git authorship requirements using available repository inspection tools and native Git commands. Correct discovered inconsistencies before completing affected work. Do not treat structural validation as a substitute for project-specific tests.
 
 Preserve progress incrementally and continue with the next eligible task. Perform applicable regression testing, specification analysis, convergence and acceptance verification before declaring the requested work complete.
 
@@ -330,66 +330,7 @@ Cloud interfaces may not expose every CLI skill or runtime feature. When the nat
 
 An instruction to keep going does not override usage limits, timeouts, permissions or platform restrictions. AGENTS.md cannot automatically restart sessions or guarantee persistence after abrupt termination.
 
-## 11. Git identity and optional AI attribution
-
-If you want new directly created commits to use only your own authorized Git identity, get your verified email or GitHub-provided noreply address from <https://github.com/settings/emails>. Configure each new workspace or clone (replace both placeholders):
-
-```sh
-git config --local user.name "YOUR_GITHUB_USERNAME"
-git config --local user.email "YOUR_GITHUB_EMAIL"
-git config --local author.name "YOUR_GITHUB_USERNAME"
-git config --local author.email "YOUR_GITHUB_EMAIL"
-git config --local committer.name "YOUR_GITHUB_USERNAME"
-git config --local committer.email "YOUR_GITHUB_EMAIL"
-git config --local user.useConfigOnly true
-git var GIT_AUTHOR_IDENT
-git var GIT_COMMITTER_IDENT
-```
-
-Git environment variables may override these settings. Verify effective identities before committing. Repository-local Git configuration is not transferred when cloning. Configure it again via an authorized setup script or workspace setup. Do not store authentication tokens in Markdown or commit them.
-
-For Claude Code, merge the following optional attribution settings into `.claude/settings.json`; preserve existing hooks and settings installed by Spec Kit:
-
-```json
-{
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  }
-}
-```
-
-Optional publication prompt (only when you intend to authorize the operations):
-
-```text
-I authorize committing and pushing the verified changes to the explicitly selected feature branch. Follow AGENTS.md. Use only my configured, authorized Git identity for directly created commit author and committer metadata. Do not add optional AI co-author trailers. Verify the effective identities and inspect all outgoing commits and messages before pushing. If identity, permissions or required verification are not compliant, stop publication and report the issue. Do not force-push, rewrite published history, merge or deploy.
-```
-
-Inspect commits using:
-
-```sh
-git log -1 --format=fuller
-git log -1 --format=%B
-git log '@{upstream}..HEAD' --format=fuller
-```
-
-The last command requires a configured upstream; otherwise compare with the intended remote base and inspect all outgoing commits. Cloud providers may enforce app/bot attribution or create commits server-side. Git configuration and Markdown instructions cannot override mandatory platform metadata. GitHub's publishing actor and PR creator are distinct from commit authorship. Review the final remote commit before assuming the desired attribution was achieved.
-
-## 12. Troubleshooting
-
-| Problem | Action |
-| --- | --- |
-| `uv` or `specify` not found | Install the required CLI, refresh PATH, restart terminal and check version. |
-| `--integration` unsupported | Check CLI version and official upgrade instructions. |
-| Spec Kit skill missing | Confirm integration installation and start a new agent session; inspect skill directories and version-specific invocation syntax. |
-| Wrong feature selected | Check feature discovery state and override variables; do not rely on branch alone. |
-| Agent ignores task checkboxes | Confirm AGENTS.md is loaded, use the master prompt and check compliance with the existing Section 5.1. |
-| Agent stops after one task | Confirm autonomous scope is authorized; use the resume prompt. |
-| Verification unavailable | Record the missing environment/check, leave affected tasks incomplete and continue independent work. |
-| Cloud changes missing in next session | Transfer or publish the prior session's branch/patch through an authorized workflow. |
-| Wrong Git author | Inspect effective identity, environment overrides and outgoing commit metadata before publishing. |
-
-## 13. Ongoing development with Living Artifacts
+## 11. Ongoing development with Living Artifacts
 
 Use a single authoritative specification, plan and task list per capability. Git history preserves earlier versions. A new independent capability may get its own feature folder; do not duplicate an existing capability merely because it changes.
 
@@ -413,7 +354,7 @@ Use `.agent/prompts/incremental-change.md` or `.agent/prompts/bug-fix.md` with y
 
 Invoke the installed assess skill with the observed symptoms, reproduction steps and expected behavior. Review the diagnosis and scope, invoke fix for the approved correction, then test for targeted and regression verification. If the extension is unavailable, follow the equivalent scoped manual workflow in AGENTS.md. Do not rewrite approved requirements just to match broken code. Retain bug-specific records as supporting evidence, not a duplicate permanent spec.
 
-## 14. Modular policies and reusable prompts
+## 12. Modular policies and reusable prompts
 
 The `.agent/` directory is a custom template convention; AGENTS.md explicitly directs the agent to relevant policies. It is not auto-discovered by Spec Kit.
 
@@ -430,67 +371,92 @@ Prompts are under `.agent/prompts/`: universal, initialize, implement, resume, i
 
 Authorization is separate: read-only, planning, implementation, checkpoint (local commits), publication (explicit remote branch), and release. Specify the permitted operations; autonomous implementation alone does not authorize pushing or deployment.
 
-## 15. Automated validation and Git identity setup
-
-The included scripts require Python 3.11+ and Git. Run from the intended repository root. Use `python3` if your environment does not expose `python`. These scripts are supplementary checks, not Git hooks, CI installation, authentication or publication tools.
-
-| When | Command | Purpose |
-| --- | --- | --- |
-| New clone or cloud workspace, before authorized commits | `python scripts/agent/setup_git_identity.py` | Configure and verify authorized local Git identity |
-| Initial setup and material artifact changes | `python scripts/agent/validate_policy.py` | Check required template files and recognizable task formatting and duplicate IDs |
-| Feature/project acceptance | `python scripts/agent/validate_policy.py` | Repeat structural checks alongside actual project tests |
-| After authorized commits, before pushing | `python scripts/agent/validate_policy.py --base origin/main` | Also check outgoing commit identities and recognizable AI co-author trailers; substitute correct base |
-
-### Configure identity in Windows PowerShell
-
-```powershell
-$env:PROJECT_GIT_AUTHOR_NAME = "YOUR_GITHUB_USERNAME"
-$env:PROJECT_GIT_AUTHOR_EMAIL = "YOUR_VERIFIED_GITHUB_EMAIL"
-python scripts/agent/setup_git_identity.py
-python scripts/agent/validate_policy.py
-```
-
-### Configure identity in Bash (Linux/macOS/cloud)
-
-```bash
-export PROJECT_GIT_AUTHOR_NAME="YOUR_GITHUB_USERNAME"
-export PROJECT_GIT_AUTHOR_EMAIL="YOUR_VERIFIED_GITHUB_EMAIL"
-python scripts/agent/setup_git_identity.py
-python scripts/agent/validate_policy.py
-```
-
-Replace the placeholders with your authorized name and verified GitHub email or GitHub-provided noreply address from https://github.com/settings/emails. These are identity values, not authentication credentials. Do not commit tokens or secrets. Shell variables are normally session-scoped; configure them again in fresh sessions or use supported environment settings. Repository-local Git configuration persists in the same clone but does not transfer to new clones. Run the setup script again if identity changes or a fresh workspace requires it.
-
-Expected successful setup output: `Repository-local identity configured and effective identities verified.` Check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`. If environment overrides cause a mismatch, resolve only authorized settings before committing. The script writes local configuration before verifying it; failure does not roll those settings back.
-
-### Cloud setup
-
-Use the provider's supported environment/setup mechanisms to supply both identity variables and run the scripts in the intended repository. If the setup shell does not share variables with the agent process, supply them to the agent execution environment as well. A fresh workspace may need setup again. The basic validator does not require identity variables; outgoing commit validation does. If the platform does not permit shell setup or controls commits server-side, report the limitation and verify actual remote metadata where possible.
-
-### Before pushing authorized commits
-
-```bash
-git fetch origin
-python scripts/agent/validate_policy.py --base origin/main
-```
-
-Fetch only when network access is permitted. Choose the actual remote destination/base: for an existing remote feature branch use its remote tracking ref; for a new branch use the reviewed base such as `origin/main` or `origin/develop`. Check the destination and outgoing range explicitly; an incorrect base can include unrelated commits or omit intended ones. A new repository with no comparison commit needs manual inspection of all intended commits. Both identity variables must be set for this check.
-
-The validator checks commits reachable from HEAD but not the supplied base. It requires exact name/email matches for both author and committer and detects known AI co-author patterns. It does not detect every possible unauthorized trailer, validate mandatory disclosures, prove functional correctness or guarantee remote attribution. Inspect all intended commit messages and metadata separately. A passing empty range does not verify any commits.
-
-### Let the agent run the scripts
-
-AGENTS.md now defines when agents should run the scripts: at workspace initialization, material artifact changes, acceptance milestones and before authorized publication. Identity setup is conditional on authorization and configured identity values. A failed check must be investigated; unresolved publication failures block the push. If a script is unavailable, perform equivalent checks where possible and report the limitation. No automatic hooks are installed.
-
-Add project-specific CI tests, build checks, secret scanning, dependency scanning and branch protection as appropriate. Local checks are not server-side enforcement. Do not enable automatic publication or bypass mandatory attribution or signing.
-
-## 16. Upgrades and template smoke test
+## 13. Upgrades and template smoke test
 
 Record the reviewed CLI and extension versions for reproducibility. Consult the official upgrade guide before changing versions; save existing work, review generated file diffs, preserve living artifacts and customized policies, inspect hooks, and confirm both integrations still resolve the correct feature. Do not upgrade without authorization.
 
 Before relying on the template, test in a disposable repository: initialize Spec Kit; confirm both agents read AGENTS.md and applicable policies; create a small feature; implement and verify a task; confirm its checkbox persists; extend the same feature without generating duplicates; exercise a bug fix; verify a deliberately failed check stays open; resume from a transferred workspace or branch; inspect authorized commit metadata. Validate unavailable checks are reported honestly. Repeat in your actual cloud environments. These smoke tests are not pre-executed by this template.
 
-## 17. Official references
+## 15. Agent-driven policy validation
+
+This template uses agent-driven validation through AGENTS.md rather than requiring dedicated Python validation or Git identity setup scripts.
+
+Coding agents are responsible for performing the applicable checks using their existing repository inspection tools, native Git commands and project-specific verification tools.
+
+### When validation is required
+
+| Development stage | Required checks |
+| --- | --- |
+| Workspace initialization | Verify repository instructions, applicable policies, active Spec Kit artifacts and available tooling |
+| Specification generation or revision | Check document consistency, requirement identifiers and duplicate specifications |
+| Task checklist generation or revision | Check unique task IDs, valid checkbox formatting, dependencies and preserved completion history |
+| Task completion | Verify implementation, acceptance criteria, applicable tests and completion evidence |
+| Feature or project acceptance | Reconcile specifications, plans, tasks, implementation and verification results |
+| Before creating authorized commits | Verify effective Git author and committer identities |
+| Before authorized publication | Inspect outgoing commits, attribution, unintended changes and required verification |
+| After publication | Inspect actual remote commit metadata where accessible |
+
+### Git identity verification
+
+The repository owner must provide or configure an authorized Git identity.
+
+Refer to Section 11 for repository-local Git configuration instructions.
+
+Before committing, the agent must verify the effective identities:
+
+```bash
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+If the identity is incorrect, the agent may correct repository-local Git configuration using explicitly authorized identity information.
+
+The agent must not invent identity values, assume cloud-provided identities are correct or use an AI coding agent as the commit author or committer when creating commits directly.
+
+### Before pushing authorized commits
+
+The agent must identify the intended remote destination and appropriate comparison reference.
+
+For example, when the appropriate comparison reference is origin/main:
+
+```bash
+git fetch origin
+git log origin/main..HEAD --format=fuller
+git log origin/main..HEAD --format=%B
+```
+
+Fetch only when network access is permitted.
+
+Replace origin/main with the actual appropriate comparison reference. For an existing remote feature branch, use its remote tracking reference. For a new repository without a comparison commit, inspect all intended commits.
+
+Verify that:
+
+- Commit author and committer identities match the authorized repository owner.
+- Commit messages contain no unauthorized co-author trailers or optional AI-generated attribution.
+- Outgoing changes contain no unintended files, secrets or unauthorized modifications.
+- Required implementation, testing and acceptance checks are complete.
+
+Do not publish noncompliant commits or rewrite previously published history without authorization.
+
+### Automatic agent execution
+
+AGENTS.md instructs the coding agent to perform these checks at the applicable development stages.
+
+The user does not need to manually execute separate template validation scripts.
+
+When a check fails, the agent must investigate, correct authorized issues, repeat applicable checks and leave affected completion or publication gates outstanding until resolved.
+
+### Limitations
+
+Agent-driven validation depends on the coding agent following repository instructions. It is not an independently enforced Git hook, CI pipeline or branch protection rule.
+
+Structural validation does not prove functional correctness. Project-specific builds, tests, security checks, runtime verification and acceptance criteria remain mandatory where applicable.
+
+Git identity configuration does not authenticate the agent to GitHub or override platform-enforced attribution.
+
+Additional automated enforcement, such as CI/CD quality gates or Git hooks, may be introduced when appropriate and explicitly authorized.
+
+## 14. Official references
 
 - [Spec Kit repository](https://github.com/github/spec-kit)
 - [Installation guide](https://github.github.com/spec-kit/installation.html)
@@ -507,4 +473,4 @@ Before relying on the template, test in a disposable repository: initialize Spec
 - [Upgrade guide](https://github.github.com/spec-kit/upgrade.html)
 - [Extension overview](https://github.github.com/spec-kit/extensions/overview.html)
 
-Installation, integrations and persistence guidance was retained from the v2.0 guide reviewed on 5 December 2026. The v2.1 revision adds script usage, a Mermaid workflow and the detailed prompt; it does not reverify external installation instructions. Skill names and extension registration can vary by version. The template has not been exercised end to end with Spec Kit, Codex Cloud or Claude Code Cloud.
+Installation, integrations and persistence guidance was retained from the v2.0 guide reviewed on 5 December 2026. Installation, integration and persistence guidance was retained from the previously reviewed Spec Kit documentation. This revision uses agent-driven policy validation, native Git identity verification, a Mermaid development workflow and detailed reusable prompts. Dedicated template validation and Git identity setup scripts are not required. Skill names and extension registration may vary by installed version. The template has not been exercised end to end with Spec Kit, Codex Cloud or Claude Code Cloud.

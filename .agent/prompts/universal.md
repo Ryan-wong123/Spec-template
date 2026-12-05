@@ -12,7 +12,7 @@ Autonomously implement all authorized, dependency-ready tasks. If approval is re
 
 For every task, implement the required functionality, run applicable tests and verification, review the task-related diff, resolve discovered issues, record actual evidence and immediately check off the corresponding task only after its completion criteria and required verification succeed. Leave blocked, failed or unverified tasks unchecked. Record blockers and continue independent eligible work where possible.
 
-Run the included structural policy validator at workspace initialization, after material Spec Kit artifact changes and at meaningful acceptance milestones, when available. Follow AGENTS.md for authorized Git identity setup and outgoing commit validation. Do not treat structural validation as a substitute for project tests.
+Perform the mandatory agent-driven policy validation defined in AGENTS.md at workspace initialization, after material Spec Kit artifact changes, at meaningful acceptance milestones and before authorized publication. Inspect specification consistency, task identifiers, checkbox formatting, completion evidence and applicable Git authorship requirements using available repository inspection tools and native Git commands. Correct discovered inconsistencies before completing affected work. Do not treat structural validation as a substitute for project-specific tests.
 
 Preserve progress incrementally and continue with the next eligible task. Perform applicable regression testing, specification analysis, convergence and acceptance verification before declaring the requested work complete.
 

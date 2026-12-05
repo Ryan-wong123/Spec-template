@@ -335,16 +335,96 @@ This policy applies across all coding agents, local environments, remote environ
 
 Coordinate ownership; use separate authorized branches/worktrees for overlapping work and never discard another contributor's changes. Persist code, documents, checkbox state and evidence together. Record the branch, commit or patch required for handoff. Verify the receiving workspace contains those changes before resuming. Unpublished cloud work may not survive or transfer. Use authorized checkpoints or supported patch/diff export; report limitations. Never create or publish commits solely to preserve progress without authorization.
 
-Owner identity may be supplied through explicitly authorized repository-local configuration or setup environment variables `PROJECT_GIT_AUTHOR_NAME` and `PROJECT_GIT_AUTHOR_EMAIL`. These custom variables require a setup script. Validate effective Git identities and all outgoing commits; do not infer identity from history. Use the optional template validator as an additional check, not proof of identity or compliance with platform-side publication.
+Owner identity must be obtained from explicitly authorized Git configuration or identity information provided by the repository owner. Verify the effective Git author and committer identities and inspect all outgoing commits using native Git commands. Do not infer identity from previous commits or assume that cloud-provided identities are correct. If the authorized identity cannot be established, continue implementation and verification but do not create or publish incorrectly attributed commits.
 
-### Automated template validation and Git identity checks
+### Mandatory agent-driven policy validation
 
-When the included scripts are available, use them as supplementary quality gates. Their operation does not grant publication or other permissions.
+The agent is responsible for performing applicable repository, specification, task and Git authorship checks directly using available repository inspection tools, native Git commands and project-specific verification tools.
 
-- At workspace initialization, check Python and Git availability and run `python scripts/agent/validate_policy.py`. If authorized Git commits are planned and both explicitly authorized identity variables are available, run `python scripts/agent/setup_git_identity.py` in the intended repository root. Verify effective identities before committing; if missing or incorrect, continue safe implementation but block publication.
-- Run structural validation after material Spec Kit artifact generation or revision, particularly task checklist changes, and at meaningful feature/project acceptance milestones. Investigate failures; do not repeatedly run unchanged failing commands. Leave affected verification outstanding until resolved.
-- After authorized commits and before an authorized push, identify the actual destination and appropriate remote comparison ref; refresh remote refs if permitted. Run `python scripts/agent/validate_policy.py --base <comparison-ref>` (substitute a real ref, do not type angle brackets). Both identity variables must be available in that process. Inspect all outgoing commit metadata and messages, including co-author trailers not recognized by the script. Block publication on noncompliance; do not rewrite published history or bypass mandatory attribution.
-- Structural validation is not functional verification, does not install hooks and cannot enforce remote attribution. If a script or environment is unavailable, record the limitation and perform equivalent applicable checks where possible. Never report unexecuted checks as passed. Review remote commit metadata after authorized publication where accessible.
+No dedicated template validation or Git identity setup scripts are required.
+
+#### Workspace initialization
+
+Before beginning authorized implementation:
+
+- Verify that AGENTS.md, applicable agent instruction files and required supporting policies are present and readable.
+- Verify that the relevant Spec Kit artifacts and installed workflows are available.
+- Confirm that the resolved active feature matches the authorized development request.
+- Inspect the repository state and preserve existing user changes.
+- Identify missing, inconsistent or outdated project documentation.
+- Confirm that the required development and verification tools are available.
+- Record environmental limitations and continue independent eligible work where possible.
+
+Do not create missing optional files unnecessarily. Distinguish files that have not yet been generated during initial development from files that are unexpectedly missing.
+
+#### Specification and task integrity
+
+After generating or materially modifying Spec Kit artifacts, and at meaningful acceptance milestones:
+
+- Inspect affected specifications, plans, task checklists and supporting documents.
+- Verify that task identifiers are unique within each authoritative task checklist.
+- Ensure that newly introduced tasks use unique identifiers.
+- Ensure task checkboxes use valid Markdown formatting: `- [ ]` or `- [x]`.
+- Preserve existing requirement identifiers, task identifiers and unaffected content.
+- Verify that completed task history has not been unintentionally overwritten or reset.
+- Confirm that checked tasks have supporting implementation and verification evidence.
+- Leave incomplete, failed, blocked or unverified tasks unchecked.
+- Reopen previously completed tasks if their completion criteria are no longer satisfied.
+- Check for duplicate permanent specifications, broken document references and conflicting requirements.
+- Verify that task dependencies and acceptance criteria remain consistent with the approved specification and plan.
+- Correct authorized inconsistencies before completing affected work.
+
+Do not treat valid Markdown formatting or completed checkboxes as evidence that functionality works.
+
+#### Git identity verification
+
+Before creating any authorized Git commit:
+
+- Identify the repository owner's explicitly authorized Git name and email.
+- Inspect the existing repository-local Git configuration.
+- Verify the effective author identity using `git var GIT_AUTHOR_IDENT`.
+- Verify the effective committer identity using `git var GIT_COMMITTER_IDENT`.
+- Check for environment variables or configuration overrides affecting either identity.
+- When necessary and authorized, configure the repository-local Git identity using native `git config --local` commands.
+- Never invent identity information or use a coding agent, AI model, service provider or bot as the commit author or committer when creating commits directly.
+- Do not include unauthorized co-author trailers or optional AI-generated attribution.
+
+If the authorized identity is missing, incorrect or cannot be configured, continue permitted implementation work but do not create or publish incorrectly attributed commits.
+
+#### Mandatory pre-publication verification
+
+After creating authorized commits and before pushing:
+
+- Identify the intended remote repository, destination branch and appropriate comparison reference.
+- Refresh relevant remote references when permitted.
+- Inspect every commit included in the intended push using native Git commands.
+- Verify that both the author and committer match the explicitly authorized owner identity.
+- Inspect complete commit messages for unauthorized co-author trailers and optional AI-generated attribution.
+- Confirm that the outgoing changes contain no unintended files, exposed secrets or unauthorized modifications.
+- Verify that applicable project tests, acceptance checks and task integrity checks have succeeded.
+- Correct noncompliant unpublished commits created during the current session when authorized.
+- Do not rewrite previously published history without explicit authorization.
+- Block publication when required checks fail or authorized identity cannot be verified.
+- Where accessible, inspect actual remote commit metadata after publication.
+
+Preserve legally required attribution, mandatory disclosures, signing requirements and platform-enforced metadata.
+
+#### Validation failures and evidence
+
+When a policy violation or inconsistency is discovered:
+
+- Identify the affected files, tasks or commits.
+- Record the actual evidence and impact.
+- Correct the issue when authorized.
+- Repeat the applicable checks.
+- Leave affected completion or publication gates outstanding until the issue is resolved.
+- Continue independent eligible tasks when safe and authorized.
+
+Never fabricate validation results, bypass required quality gates or silently ignore discovered inconsistencies.
+
+Agent-driven policy validation supplements functional testing, security checks, self-review and acceptance verification. It does not replace project-specific tests or independently enforced CI/CD quality gates.
+
+Do not install additional validation scripts, hooks or automation solely to enforce this policy unless explicitly authorized.
 
 ## 11. Communication and completion
 
