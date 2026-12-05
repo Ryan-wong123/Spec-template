@@ -1,10 +1,10 @@
-# AGENTS.md — Universal Spec-Driven Development Instructions
+# AGENTS.md — Universal Spec-Driven Development Instructions (v2.0)
 
-## 1. Purpose and scope
+## 1. Purpose, scope and persistence
 
 ### Framework
 
-This repository uses GitHub Spec Kit as its primary specification-driven development framework throughout the software development lifecycle.These instructions apply to all coding agents and all project types. 
+This repository uses GitHub Spec Kit as its primary specification-driven development framework throughout the software development lifecycle. These instructions apply to all coding agents and all project types. 
 
 Spec Kit applies to initial development, feature additions, incremental improvements, bug fixes, refactoring, architectural changes and ongoing maintenance.
 
@@ -27,17 +27,61 @@ Maintain existing specifications, implementation plans, task checklists and appl
 - Create new feature directories only when introducing logically distinct capabilities or when explicitly authorized.
 - Treat temporary bug reports, investigation records and change records as supporting artifacts rather than competing specifications.
 
-### Repository discovery
+## 2. Repository entry point
 
-Before performing development work:
+Before changing anything:
 
-- Read `.specify/memory/constitution.md`.
-- Inspect the installed Spec Kit workflows and extensions.
-- Identify the applicable feature directories and active feature configuration.
-- Read relevant `spec.md`, `plan.md` and `tasks.md` files.
-- Consult relevant research, contracts, data models, checklists and supporting documentation.
-- Inspect the existing implementation and verification evidence.
-- Reconcile recorded progress with the actual repository state.
+1. Inspect the repository structure, current branch, working-tree status and applicable agent instructions. Preserve existing user changes.
+2. Locate and read the project constitution, normally `.specify/memory/constitution.md`.
+3. Discover the relevant feature directories under `specs/` and identify the active feature from the user request, current branch, repository state and task dependencies. Use installed Spec Kit discovery scripts or skills when available; do not assume branch names alone establish priority.
+4. Read the active feature's `spec.md`, `plan.md` and `tasks.md`, when present, plus relevant supporting documents and linked references.
+5. Inspect existing implementation, tests, dependency manifests, build configuration and CI configuration before selecting an implementation approach.
+6. Establish the current task, acceptance criteria, dependencies and available verification methods.
+
+For read-only questions, inspect only the context necessary to answer; do not initiate implementation unless requested or already authorized.
+
+Discover actual runtimes, SDKs, package managers, lockfiles, services, environment variables (names only), build/test commands and CI capabilities. Check availability before promising verification. Establish a baseline for affected tests when practical. Do not install tooling or access external systems beyond authorization.
+
+## 3. Sources of truth
+
+| Document | Responsibility |
+| --- | --- |
+| `AGENTS.md` | Agent behavior, execution workflow and verification rules |
+| `.specify/memory/constitution.md` | Project-wide engineering principles and constraints |
+| `specs/<feature>/spec.md` | Requirements, user stories, acceptance criteria and scope |
+| `specs/<feature>/plan.md` | Technical design, architecture and implementation strategy |
+| `specs/<feature>/tasks.md` | Ordered implementation work, dependencies and progress |
+| `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `checklists/` | Supporting research, interfaces, models and verification guidance, where present |
+| Existing code, tests and configuration | Actual implementation state and established conventions |
+| Other project documentation and references | Additional applicable requirements and context |
+
+Discover alternate configured locations rather than assuming the default paths are mandatory. Do not assume optional files exist. Read relevant nested instructions and linked documents as needed.
+
+Use the constitution for project principles, the specification for intended behavior, the plan for technical decisions and tasks for execution order. Existing code is evidence of current behavior, not automatic permission to override approved requirements. If documents conflict, identify the conflict and resolve it through the appropriate Spec Kit workflow within authorized scope. Do not silently weaken requirements or rewrite acceptance criteria to make an implementation pass.
+
+## 4. Spec Kit lifecycle
+
+Prefer installed Spec Kit skills, commands, templates and scripts when available. Their names and invocation methods may differ between agent integrations and versions. Inspect the installed integration; never invent commands or claim that a skill was executed when it was not.
+
+Use the appropriate lifecycle stage:
+
+- Constitution: establish project-wide principles if missing or explicitly being revised.
+- Specify: establish requirements and acceptance criteria for new or materially changed features.
+- Clarify: resolve consequential ambiguities before committing to a design.
+- Plan: define technical design, risks, dependencies and verification approach.
+- Tasks: derive actionable, ordered work with clear completion criteria.
+- Checklist/analyze: evaluate requirement quality and consistency when supported or needed.
+- Implement: execute authorized tasks, verify outcomes and record progress.
+
+Do not regenerate approved documents on every session. Reuse existing artifacts and update only those affected by an authorized change. If Spec Kit is unavailable, follow existing specifications manually; do not install tooling without authorization. If required artifacts are missing, initialize them using the available workflow when authorized, or record the gap and proceed only with work whose requirements are sufficiently clear.
+
+### Protect living artifacts and active feature selection
+
+- Resolve the intended feature from the request, then confirm the directory selected by the installed workflow (including `.specify/feature.json` and `SPECIFY_FEATURE_DIRECTORY` where supported). Branch names alone are insufficient. Correct mismatches only within authorization.
+- Inspect the skill's intended file operations before invoking it. Use targeted revisions instead of generation that would create duplicate feature directories, overwrite accepted artifacts or reset completed tasks. Review artifact diffs afterward.
+- Preserve stable IDs, unaffected requirements and task history; assign new IDs within the feature namespace. Reference the feature path plus ID when work spans features. Record superseded requirements and tasks explicitly rather than silently deleting them.
+- Analysis and convergence do not guarantee synchronization; reconcile affected artifacts explicitly.
+- Record the installed Spec Kit version and relevant integrations/extensions. Upgrade only when authorized; inspect changed generated files, scripts and hooks, preserve custom instructions and verify both integrations afterward.
 
 ### Change classification
 
@@ -128,18 +172,6 @@ When modifying internal implementation without changing intended behavior:
 - Create traceable implementation and verification tasks.
 - Verify that existing behavior remains correct.
 
-### Task status management
-
-For every implementation task:
-
-- Identify its authoritative task checklist.
-- Preserve existing identifiers and completion history.
-- Immediately change `- [ ]` to `- [x]` after all required completion criteria and verification succeed.
-- Leave incomplete, blocked, failed or unverified tasks unchecked.
-- Record outstanding verification and blockers.
-- Reopen previously completed tasks when their acceptance criteria are no longer satisfied.
-- Persist task completion before proceeding to the next eligible task.
-
 ### Specification consistency
 
 After every completed change:
@@ -151,64 +183,6 @@ After every completed change:
 - Confirm that task completion reflects actual verification.
 - Resolve material documentation inconsistencies.
 - Record known limitations and outstanding authorized work.
-
-### Continuous execution
-
-Follow all applicable autonomous development, verification, security, code review, version control and Git authorship policies defined in AGENTS.md.
-
-Continue with the next authorized, dependency-ready task without unnecessary interruption.
-
-Do not stop merely because a single feature, bug fix or development phase has been completed.
-
-Maintain sufficient persistent repository context for another coding agent to resume work independently.
-
-
-
-## 2. Repository entry point
-
-Before changing anything:
-
-1. Inspect the repository structure, current branch, working-tree status and applicable agent instructions. Preserve existing user changes.
-2. Locate and read the project constitution, normally `.specify/memory/constitution.md`.
-3. Discover the relevant feature directories under `specs/` and identify the active feature from the user request, current branch, repository state and task dependencies. Use installed Spec Kit discovery scripts or skills when available; do not assume branch names alone establish priority.
-4. Read the active feature's `spec.md`, `plan.md` and `tasks.md`, when present, plus relevant supporting documents and linked references.
-5. Inspect existing implementation, tests, dependency manifests, build configuration and CI configuration before selecting an implementation approach.
-6. Establish the current task, acceptance criteria, dependencies and available verification methods.
-
-For read-only questions, inspect only the context necessary to answer; do not initiate implementation unless requested or already authorized.
-
-## 3. Sources of truth
-
-| Document | Responsibility |
-| --- | --- |
-| `AGENTS.md` | Agent behavior, execution workflow and verification rules |
-| `.specify/memory/constitution.md` | Project-wide engineering principles and constraints |
-| `specs/<feature>/spec.md` | Requirements, user stories, acceptance criteria and scope |
-| `specs/<feature>/plan.md` | Technical design, architecture and implementation strategy |
-| `specs/<feature>/tasks.md` | Ordered implementation work, dependencies and progress |
-| `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `checklists/` | Supporting research, interfaces, models and verification guidance, where present |
-| Existing code, tests and configuration | Actual implementation state and established conventions |
-| Other project documentation and references | Additional applicable requirements and context |
-
-Discover alternate configured locations rather than assuming the default paths are mandatory. Do not assume optional files exist. Read relevant nested instructions and linked documents as needed.
-
-Use the constitution for project principles, the specification for intended behavior, the plan for technical decisions and tasks for execution order. Existing code is evidence of current behavior, not automatic permission to override approved requirements. If documents conflict, identify the conflict and resolve it through the appropriate Spec Kit workflow within authorized scope. Do not silently weaken requirements or rewrite acceptance criteria to make an implementation pass.
-
-## 4. Spec Kit lifecycle
-
-Prefer installed Spec Kit skills, commands, templates and scripts when available. Their names and invocation methods may differ between agent integrations and versions. Inspect the installed integration; never invent commands or claim that a skill was executed when it was not.
-
-Use the appropriate lifecycle stage:
-
-- Constitution: establish project-wide principles if missing or explicitly being revised.
-- Specify: establish requirements and acceptance criteria for new or materially changed features.
-- Clarify: resolve consequential ambiguities before committing to a design.
-- Plan: define technical design, risks, dependencies and verification approach.
-- Tasks: derive actionable, ordered work with clear completion criteria.
-- Checklist/analyze: evaluate requirement quality and consistency when supported or needed.
-- Implement: execute authorized tasks, verify outcomes and record progress.
-
-Do not regenerate approved documents on every session. Reuse existing artifacts and update only those affected by an authorized change. If Spec Kit is unavailable, follow existing specifications manually; do not install tooling without authorization. If required artifacts are missing, initialize them using the available workflow when authorized, or record the gap and proceed only with work whose requirements are sufficiently clear.
 
 ## 5. Task selection and execution
 
@@ -231,7 +205,7 @@ The applicable Spec Kit `tasks.md` file is the authoritative task checklist and 
 
 - Immediately after a task satisfies all its completion criteria and required verification passes, update its corresponding checkbox in `tasks.md` from `- [ ]` to `- [x]`.
 - Update the checklist before proceeding to the next task. Do not postpone task status updates until the end of the session or development phase.
-- Preserve existing task IDs, descriptions, dependencies, ordering and formatting.
+- Preserve existing task IDs, descriptions, dependencies, ordering and formatting during status-only edits; authorized scope or dependency revisions must be explicit and traceable.
 - Leave incomplete, partially implemented, failed, blocked or unverified tasks unchecked.
 - Record blockers, outstanding verification and supporting evidence in the appropriate progress documentation.
 - If a previously completed task is discovered to no longer satisfy its acceptance criteria, reopen the task by changing `- [x]` back to `- [ ]` and document the reason.
@@ -240,6 +214,8 @@ The applicable Spec Kit `tasks.md` file is the authoritative task checklist and 
 - After updating the checklist, immediately continue to the next authorized, incomplete and dependency-ready task when autonomous execution is enabled.
 
 A task is complete only when its implementation, applicable acceptance criteria, required verification and persistent checklist status are all satisfied.
+
+Link each task to relevant requirements and verification evidence. A separate traceability matrix is optional. For bug workflows with their own checklist, update the authoritative bug task record instead of creating a duplicate feature checklist. Record material changes, affected IDs, decisions and outcomes in the existing progress or change record.
 
 ## 6. Autonomous execution and resumption
 
@@ -257,6 +233,14 @@ Persist progress incrementally in the appropriate task files and an existing pro
 
 On resumption, inspect actual repository state and reconcile it with documented progress before continuing. Do not rely solely on prior conversation history. Do not assume the environment can automatically restart after usage limits, continue in the background or schedule future sessions.
 
+### Autonomous decisions and authorization
+
+Prefer approved requirements, security and correctness, compatibility, maintainability, reliability, then resource efficiency. Make routine reversible decisions independently and record consequential rationale. Ask only for material ambiguity, scope changes, breaking interfaces, security boundaries, significant architectural changes, costs or irreversible actions. Planning permits artifact edits; implementation permits authorized code changes and safe checks; checkpoint permits local commits; publication permits explicitly scoped remote pushes; release requires separate authorization. Read-only requests permit no edits. Never infer publication or release permission from implementation permission.
+
+### Context and recovery
+
+Use targeted searches and relevant files; avoid repeatedly loading unchanged documents or running unchanged failing commands. Persist progress after each verified task, not only near a usage limit. On failure capture exact evidence, reproduce when practical, identify the root cause, apply a scoped correction, rerun the failing check and relevant regressions. Record unresolved blockers and continue independent authorized work.
+
 ## 7. Engineering standards
 
 - Follow the constitution, approved design and established repository conventions.
@@ -268,6 +252,10 @@ On resumption, inspect actual repository state and reconcile it with documented 
 - Do not add production placeholders, fabricated data, mock implementations or disabled checks merely to claim completion. Clearly distinguish intentional fixtures, prototypes and stubs from production functionality.
 - Keep documentation aligned with actual behavior and record consequential design decisions in the appropriate project artifacts.
 
+### Conditional policy discovery
+
+Read `.agent/policies/engineering.md` and `testing.md` for implementation. Read `security.md` for security, permissions, external integrations or sensitive data; `ui-ux.md` for user interfaces; `assets.md` for non-code resources; `data.md` for persistent data, ML or migrations; `performance.md` for resource-sensitive or operational work; `release.md` for CI, packaging and deployment. Read overlapping policies when applicable. These are repository conventions, not automatically loaded Spec Kit files. If a policy is missing, apply the root requirements, record the gap and do not invent its content.
+
 ## 8. Verification and quality gates
 
 Derive verification from the specification, plan, task acceptance criteria, constitution, project tooling and CI. Use relevant checks, which may include builds, compilation, linting, formatting, static analysis, type checking, unit tests, integration tests, end-to-end tests, runtime or visual checks, security checks and performance checks.
@@ -277,6 +265,14 @@ Run focused verification during implementation and broader applicable checks at 
 Never fabricate test results or imply that an unavailable runtime, device, browser, service or external dependency was verified. Do not mark required verification complete if it was skipped, blocked or failed. Record the exact limitation and the remaining check. Independent implementation subtasks may be completed when their own criteria are fully met, but dependent acceptance gates must remain open.
 
 Do not weaken tests, suppress errors, remove assertions or bypass quality gates simply to obtain a passing result. Investigate failures; distinguish pre-existing failures from regressions using evidence where practical.
+
+### Definition of done and self-review
+
+Before checking off a task, compare its complete diff against acceptance criteria, review edge cases, security, compatibility, test adequacy and documentation, remove unintended debug artifacts, correct issues and rerun relevant checks. Required functionality, assets, configuration, applicable verification and evidence must be complete. Distinguish not applicable from unavailable, failed or skipped checks. Record evidence and persist the checkbox before continuing. Self-review is not independent review.
+
+### Feature and project acceptance
+
+After authorized work, reconcile the constitution, affected specifications, plans, tasks, contracts and code; run applicable analysis/convergence and cross-feature regression checks. At project milestones run applicable full-system build, integration, runtime, security, performance and setup checks. Reopen affected tasks if acceptance fails. Document deferred work and unverified requirements. A checked checklist does not establish release readiness.
 
 ## 9. Security, permissions and external actions
 
@@ -334,6 +330,21 @@ Before pushing changes:
 If the cloud execution environment prevents compliance, report the limitation and preserve the completed changes without performing a noncompliant push.
 
 This policy applies across all coding agents, local environments, remote environments, cloud sessions and authorized automated development workflows.
+
+### Cloud and multi-agent checkpoints
+
+Coordinate ownership; use separate authorized branches/worktrees for overlapping work and never discard another contributor's changes. Persist code, documents, checkbox state and evidence together. Record the branch, commit or patch required for handoff. Verify the receiving workspace contains those changes before resuming. Unpublished cloud work may not survive or transfer. Use authorized checkpoints or supported patch/diff export; report limitations. Never create or publish commits solely to preserve progress without authorization.
+
+Owner identity may be supplied through explicitly authorized repository-local configuration or setup environment variables `PROJECT_GIT_AUTHOR_NAME` and `PROJECT_GIT_AUTHOR_EMAIL`. These custom variables require a setup script. Validate effective Git identities and all outgoing commits; do not infer identity from history. Use the optional template validator as an additional check, not proof of identity or compliance with platform-side publication.
+
+### Automated template validation and Git identity checks
+
+When the included scripts are available, use them as supplementary quality gates. Their operation does not grant publication or other permissions.
+
+- At workspace initialization, check Python and Git availability and run `python scripts/agent/validate_policy.py`. If authorized Git commits are planned and both explicitly authorized identity variables are available, run `python scripts/agent/setup_git_identity.py` in the intended repository root. Verify effective identities before committing; if missing or incorrect, continue safe implementation but block publication.
+- Run structural validation after material Spec Kit artifact generation or revision, particularly task checklist changes, and at meaningful feature/project acceptance milestones. Investigate failures; do not repeatedly run unchanged failing commands. Leave affected verification outstanding until resolved.
+- After authorized commits and before an authorized push, identify the actual destination and appropriate remote comparison ref; refresh remote refs if permitted. Run `python scripts/agent/validate_policy.py --base <comparison-ref>` (substitute a real ref, do not type angle brackets). Both identity variables must be available in that process. Inspect all outgoing commit metadata and messages, including co-author trailers not recognized by the script. Block publication on noncompliance; do not rewrite published history or bypass mandatory attribution.
+- Structural validation is not functional verification, does not install hooks and cannot enforce remote attribution. If a script or environment is unavailable, record the limitation and perform equivalent applicable checks where possible. Never report unexecuted checks as passed. Review remote commit metadata after authorized publication where accessible.
 
 ## 11. Communication and completion
 

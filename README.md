@@ -5,7 +5,7 @@ A reusable, specification-driven workflow for Codex, Claude Code and other compa
 ## 1. Quick start
 
 1. Install Spec Kit and initialize it in your project repository.
-2. Copy `AGENTS.md` and `CLAUDE.md` into the repository root. Preserve any existing project instructions by merging them.
+2. Copy the template files into the repository root, including `.agent/`, `AGENTS.md` and `CLAUDE.md`. Merge existing instructions, settings and ignore rules rather than overwriting them.
 3. Add your project requirements and reference materials.
 4. Generate and review the constitution, specification, plan and task checklist using Spec Kit.
 5. Run the autonomous implementation prompt in Section 7.
@@ -83,6 +83,17 @@ Run `specify integration list` to inspect integrations (consult `specify integra
 
 The Codex integration places skills under `.agents/skills/`; Claude Code uses `.claude/skills/`. Commit the generated project configuration, skills and specifications needed by both agents. Do not commit credentials or local secrets.
 
+### Install the bundled bug workflow
+
+From an initialized project, run:
+
+```sh
+specify extension add bug
+specify extension list
+```
+
+Inspect `specify extension --help` and the installed extension instructions. Verify assess, fix and test skills are available in both integrations; if one is missing, consult the version-specific extension/integration registration instructions rather than reinstalling blindly. Restart agent sessions. Review any extension hooks before enabling them; they must respect Git authorship and publication rules. Bug commands below require this extension.
+
 ## 3. Connect AGENTS.md to Spec Kit
 
 Place the universal `AGENTS.md` at the repository root. For Claude Code compatibility, keep a root `CLAUDE.md` containing:
@@ -103,8 +114,8 @@ Codex reads `AGENTS.md` as repository instructions. The Claude import provides a
 | `specs/<feature>/spec.md` | Required behavior and acceptance criteria |
 | `specs/<feature>/plan.md` | Technical approach |
 | `specs/<feature>/tasks.md` | Implementation checklist and dependencies |
-| `specs/<feature>/progress.md` | Optional custom handover record |
-| `references/` | Optional input requirements, prototypes and supporting documents |
+| `specs/<feature>/progress.md` | custom handover record |
+| `references/` | input requirements, prototypes and supporting documents |
 
 Example layout (generated and optional paths vary by version):
 
@@ -163,6 +174,39 @@ Run these skills inside the coding agent chat, not the terminal. Current skills-
 
 ## 6. Create the specifications (first session or new feature)
 
+### Complete development workflow
+
+ The same Living Artifacts remain authoritative for initial and ongoing development.
+
+```mermaid
+flowchart TD
+    A[Create project from universal template] --> B[Initialize GitHub Spec Kit]
+    B --> C[Initial development: constitution, specify, plan, tasks]
+    C --> D[Implement and verify initial baseline]
+    D --> E[Accepted initial project: living specifications, plans and tasks]
+    E --> F{Next authorized request}
+    F --> G[Incremental change: revise existing artifacts]
+    F --> H[Bug fix: assess, fix, test]
+    F --> I[New feature: create distinct specification]
+    F --> J[Refactor: preserve intended behavior]
+    G --> K[Implement, verify and self-review]
+    H --> K
+    I --> K
+    J --> K
+    K --> L{Required checks pass?}
+    L -->|Yes| M[Record evidence and check off task]
+    L -->|No| N[Fix or record blocker; leave unchecked]
+    N --> K
+    N -->|Independent work available| F
+    M --> O[Persist progress and run applicable acceptance checks]
+    O --> F
+    O -->|Authorized work complete| P[Final verification and reporting]
+    P -->|Publication separately authorized| Q[Validate outgoing commits and publish]
+```
+
+If no eligible independent work remains, stop and report blockers. Usage limits and approval boundaries apply at every stage; the diagram does not authorize deployment or publication.
+
+
 Invoke each skill separately, appending the corresponding prompt below. Review its output before proceeding. Reuse an existing approved constitution for subsequent features.
 
 | Stage | Prompt to append to the skill |
@@ -193,51 +237,33 @@ Replace the example reference path with a real file or your own description. Do 
 
 ## 7. Prompts
 
-### Universal prompt for all development sessions
-This universal prompt supports initial development, incremental feature development, bug fixes, refactoring and ongoing maintenance using GitHub Spec Kit.
+### Universal prompt for all development sessions (recommended detailed version)
 
-You can use this single prompt for practically any request.
+Use this prompt for initial development, incremental changes, bug fixes, refactoring and ongoing maintenance. It deliberately reinforces critical policies while AGENTS.md remains the authoritative execution guide. Replace the request placeholder with your actual scope. The same prompt is available in `.agent/prompts/universal.md`.
 
-```
-Read and follow AGENTS.md and all applicable Spec Kit documents.
+```text
+Read and follow AGENTS.md, all applicable modular policies under .agent/policies/, and all relevant Spec Kit documents.
 
-Inspect the current repository state, project constitution, active specifications, implementation plans, task checklists and installed Spec Kit workflows.
+Inspect the current repository state, project constitution, active specifications, implementation plans, task checklists, installed Spec Kit workflows and available verification tools. Resolve the intended active feature before invoking feature-specific workflows.
 
-Classify the requested work as initial development, a new feature, an incremental feature change, a bug fix, refactoring or another authorized improvement.
+Classify the requested work as initial development, a new feature, an incremental feature change, a bug fix, refactoring or another authorized improvement. Select and execute the appropriate installed Spec Kit workflow; do not invent unavailable skills.
 
-Select and execute the appropriate Spec Kit workflow.
+Maintain the Living Artifacts model. Update existing authoritative specifications, plans and tasks when modifying existing functionality. Create new feature specifications only when introducing logically distinct capabilities. Do not generate duplicate permanent documentation, overwrite verified task history, reset completed checkboxes without evidence or silently weaken requirements. Preserve unaffected requirements and stable identifiers.
 
-Maintain the Living Artifacts model. Update existing authoritative specifications, plans and tasks when modifying existing functionality. Create new feature specifications only when introducing logically distinct capabilities.
+Autonomously implement all authorized, dependency-ready tasks. If approval is required for planning or a material decision, respect that boundary. Make routine reversible decisions independently within the approved scope.
 
-Do not generate duplicate permanent documentation.
+For every task, implement the required functionality, run applicable tests and verification, review the task-related diff, resolve discovered issues, record actual evidence and immediately check off the corresponding task only after its completion criteria and required verification succeed. Leave blocked, failed or unverified tasks unchecked. Record blockers and continue independent eligible work where possible.
 
-Autonomously implement all authorized, dependency-ready tasks.
+Run the included structural policy validator at workspace initialization, after material Spec Kit artifact changes and at meaningful acceptance milestones, when available. Follow AGENTS.md for authorized Git identity setup and outgoing commit validation. Do not treat structural validation as a substitute for project tests.
 
-For every task, perform the required implementation, testing, verification and self-review. Resolve discovered issues and immediately check off the task after successful verification.
+Preserve progress incrementally and continue with the next eligible task. Perform applicable regression testing, specification analysis, convergence and acceptance verification before declaring the requested work complete.
 
-Preserve progress incrementally and continue with the next eligible task.
+Follow all security, quality, Git authorship and publication policies defined in AGENTS.md. Do not commit, push, open a pull request, deploy or rewrite history unless separately authorized. Do not bypass mandatory platform requirements.
 
-Perform applicable regression testing, specification analysis and convergence before declaring the requested work complete.
+Continue until all authorized eligible work is complete, further work requires approval, no eligible tasks remain, I request a stop or execution limits are reached. Maintain a resumable repository state throughout execution and report actual checks, completed tasks, blockers and outstanding work.
 
-Follow all security, quality, Git authorship and publication policies defined in AGENTS.md.
-
-Continue until all authorized eligible work is complete, further work requires approval, no eligible tasks remain or execution limits are reached.
-
-Maintain a resumable repository state throughout execution.
-```
-
-After this prompt, simply include your actual development request, such as:
-
-```
-Add Google OAuth authentication to the existing
-authentication system.
-```
-
-Or:
-
-```
-Fix the issue where refreshing the dashboard
-causes the user session to expire.
+My request is:
+[INSERT YOUR REQUEST HERE]
 ```
 
 ### Autonomous implementation — reusable master prompt
@@ -285,7 +311,7 @@ The task checklist is persistent, not merely a chat summary:
 - [ ] T003 Run acceptance tests
 ```
 
-The supplied base AGENTS.md includes completion and persistence rules in Sections 5, 6 and 8. For stronger enforcement, add Section 5.1 requiring immediate `[ ]` → `[x]` edits, preserving task IDs, leaving blocked tasks unchecked, and reopening tasks if later evidence invalidates completion. The master prompt also explicitly requires this behavior.
+The supplied AGENTS.md already includes mandatory immediate checkbox updates in Section 5.1, with evidence, stable IDs, blocked tasks left unchecked and reopening when later evidence invalidates completion.
 
 A checked task is not proof of quality by itself. Review actual code and evidence. If a device, game engine, browser, external service or required test environment is unavailable, leave the affected verification incomplete. Do not claim that unexecuted checks passed.
 
@@ -357,13 +383,114 @@ The last command requires a configured upstream; otherwise compare with the inte
 | `--integration` unsupported | Check CLI version and official upgrade instructions. |
 | Spec Kit skill missing | Confirm integration installation and start a new agent session; inspect skill directories and version-specific invocation syntax. |
 | Wrong feature selected | Check feature discovery state and override variables; do not rely on branch alone. |
-| Agent ignores task checkboxes | Confirm AGENTS.md is loaded, use the master prompt and explicitly add Section 5.1. |
+| Agent ignores task checkboxes | Confirm AGENTS.md is loaded, use the master prompt and check compliance with the existing Section 5.1. |
 | Agent stops after one task | Confirm autonomous scope is authorized; use the resume prompt. |
 | Verification unavailable | Record the missing environment/check, leave affected tasks incomplete and continue independent work. |
 | Cloud changes missing in next session | Transfer or publish the prior session's branch/patch through an authorized workflow. |
 | Wrong Git author | Inspect effective identity, environment overrides and outgoing commit metadata before publishing. |
 
-## 13. Official references
+## 13. Ongoing development with Living Artifacts
+
+Use a single authoritative specification, plan and task list per capability. Git history preserves earlier versions. A new independent capability may get its own feature folder; do not duplicate an existing capability merely because it changes.
+
+| Request | Workflow |
+| --- | --- |
+| Initial project | Constitution, specify, clarify, plan, tasks, analyze, implement, acceptance |
+| New independent capability | New scoped feature, review dependencies and affected existing specs |
+| Extend existing capability | Resolve existing feature, revise affected spec/plan/tasks in place |
+| Bug violating approved behavior | Assess, fix, test; preserve intended requirements |
+| Refactoring | Preserve functional requirements, revise technical plans when affected |
+| Requirement change | Revise approved requirement and affected tests/tasks |
+| Resume | Reconcile actual workspace and task evidence, continue eligible tasks |
+
+Before any generation skill, confirm the resolved feature path and inspect expected writes. If a skill would recreate files or reset checkboxes, use a targeted revision instead. Do not assume analyze/converge merges documents automatically. Preserve stable IDs, append new tasks with unused IDs, and reopen affected tasks only when their acceptance criteria no longer hold. For changes spanning features, identify each task by feature path and ID.
+
+Example: adding MFA to `specs/001-authentication/` updates its existing spec, plan (if design changes), and task list. Completed unaffected tasks remain checked; new MFA tasks start unchecked. A separate notifications feature may use its own directory. For a login bug, preserve the existing login requirement and track the repair and regression evidence in the bug record.
+
+Use `.agent/prompts/incremental-change.md` or `.agent/prompts/bug-fix.md` with your actual request. The universal prompt in Section 7 also supports both.
+
+### Bug workflow
+
+Invoke the installed assess skill with the observed symptoms, reproduction steps and expected behavior. Review the diagnosis and scope, invoke fix for the approved correction, then test for targeted and regression verification. If the extension is unavailable, follow the equivalent scoped manual workflow in AGENTS.md. Do not rewrite approved requirements just to match broken code. Retain bug-specific records as supporting evidence, not a duplicate permanent spec.
+
+## 14. Modular policies and reusable prompts
+
+The `.agent/` directory is a custom template convention; AGENTS.md explicitly directs the agent to relevant policies. It is not auto-discovered by Spec Kit.
+
+| Policy | Read when applicable |
+| --- | --- |
+| engineering, testing | Implementation |
+| security | Security, permissions, external integrations or sensitive data |
+| ui-ux, assets | Interfaces and non-code resources respectively |
+| data | Persistent data, migrations, ML |
+| performance | Performance and observability |
+| release | CI, packaging and deployment |
+
+Prompts are under `.agent/prompts/`: universal, initialize, implement, resume, incremental-change, bug-fix, review, finalize. Ask the agent to read the relevant file and provide your request. Do not assume these are native slash commands.
+
+Authorization is separate: read-only, planning, implementation, checkpoint (local commits), publication (explicit remote branch), and release. Specify the permitted operations; autonomous implementation alone does not authorize pushing or deployment.
+
+## 15. Automated validation and Git identity setup
+
+The included scripts require Python 3.11+ and Git. Run from the intended repository root. Use `python3` if your environment does not expose `python`. These scripts are supplementary checks, not Git hooks, CI installation, authentication or publication tools.
+
+| When | Command | Purpose |
+| --- | --- | --- |
+| New clone or cloud workspace, before authorized commits | `python scripts/agent/setup_git_identity.py` | Configure and verify authorized local Git identity |
+| Initial setup and material artifact changes | `python scripts/agent/validate_policy.py` | Check required template files and recognizable task formatting and duplicate IDs |
+| Feature/project acceptance | `python scripts/agent/validate_policy.py` | Repeat structural checks alongside actual project tests |
+| After authorized commits, before pushing | `python scripts/agent/validate_policy.py --base origin/main` | Also check outgoing commit identities and recognizable AI co-author trailers; substitute correct base |
+
+### Configure identity in Windows PowerShell
+
+```powershell
+$env:PROJECT_GIT_AUTHOR_NAME = "YOUR_GITHUB_USERNAME"
+$env:PROJECT_GIT_AUTHOR_EMAIL = "YOUR_VERIFIED_GITHUB_EMAIL"
+python scripts/agent/setup_git_identity.py
+python scripts/agent/validate_policy.py
+```
+
+### Configure identity in Bash (Linux/macOS/cloud)
+
+```bash
+export PROJECT_GIT_AUTHOR_NAME="YOUR_GITHUB_USERNAME"
+export PROJECT_GIT_AUTHOR_EMAIL="YOUR_VERIFIED_GITHUB_EMAIL"
+python scripts/agent/setup_git_identity.py
+python scripts/agent/validate_policy.py
+```
+
+Replace the placeholders with your authorized name and verified GitHub email or GitHub-provided noreply address from https://github.com/settings/emails. These are identity values, not authentication credentials. Do not commit tokens or secrets. Shell variables are normally session-scoped; configure them again in fresh sessions or use supported environment settings. Repository-local Git configuration persists in the same clone but does not transfer to new clones. Run the setup script again if identity changes or a fresh workspace requires it.
+
+Expected successful setup output: `Repository-local identity configured and effective identities verified.` Check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`. If environment overrides cause a mismatch, resolve only authorized settings before committing. The script writes local configuration before verifying it; failure does not roll those settings back.
+
+### Cloud setup
+
+Use the provider's supported environment/setup mechanisms to supply both identity variables and run the scripts in the intended repository. If the setup shell does not share variables with the agent process, supply them to the agent execution environment as well. A fresh workspace may need setup again. The basic validator does not require identity variables; outgoing commit validation does. If the platform does not permit shell setup or controls commits server-side, report the limitation and verify actual remote metadata where possible.
+
+### Before pushing authorized commits
+
+```bash
+git fetch origin
+python scripts/agent/validate_policy.py --base origin/main
+```
+
+Fetch only when network access is permitted. Choose the actual remote destination/base: for an existing remote feature branch use its remote tracking ref; for a new branch use the reviewed base such as `origin/main` or `origin/develop`. Check the destination and outgoing range explicitly; an incorrect base can include unrelated commits or omit intended ones. A new repository with no comparison commit needs manual inspection of all intended commits. Both identity variables must be set for this check.
+
+The validator checks commits reachable from HEAD but not the supplied base. It requires exact name/email matches for both author and committer and detects known AI co-author patterns. It does not detect every possible unauthorized trailer, validate mandatory disclosures, prove functional correctness or guarantee remote attribution. Inspect all intended commit messages and metadata separately. A passing empty range does not verify any commits.
+
+### Let the agent run the scripts
+
+AGENTS.md now defines when agents should run the scripts: at workspace initialization, material artifact changes, acceptance milestones and before authorized publication. Identity setup is conditional on authorization and configured identity values. A failed check must be investigated; unresolved publication failures block the push. If a script is unavailable, perform equivalent checks where possible and report the limitation. No automatic hooks are installed.
+
+Add project-specific CI tests, build checks, secret scanning, dependency scanning and branch protection as appropriate. Local checks are not server-side enforcement. Do not enable automatic publication or bypass mandatory attribution or signing.
+
+## 16. Upgrades and template smoke test
+
+Record the reviewed CLI and extension versions for reproducibility. Consult the official upgrade guide before changing versions; save existing work, review generated file diffs, preserve living artifacts and customized policies, inspect hooks, and confirm both integrations still resolve the correct feature. Do not upgrade without authorization.
+
+Before relying on the template, test in a disposable repository: initialize Spec Kit; confirm both agents read AGENTS.md and applicable policies; create a small feature; implement and verify a task; confirm its checkbox persists; extend the same feature without generating duplicates; exercise a bug fix; verify a deliberately failed check stays open; resume from a transferred workspace or branch; inspect authorized commit metadata. Validate unavailable checks are reported honestly. Repeat in your actual cloud environments. These smoke tests are not pre-executed by this template.
+
+## 17. Official references
 
 - [Spec Kit repository](https://github.com/github/spec-kit)
 - [Installation guide](https://github.github.com/spec-kit/installation.html)
@@ -375,4 +502,9 @@ The last command requires a configured upstream; otherwise compare with the inte
 - [Codex repository instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 - [Git configuration reference](https://git-scm.com/docs/git-config)
 
-Installation and invocation syntax checked against official Spec Kit documentation on 5 December 2026. This guide does not install or execute Spec Kit, modify your AGENTS.md, or test your cloud environment. Review your installed version and platform capabilities before use.
+- [Living artifact persistence](https://github.github.com/spec-kit/how-to/persisting-specs.html)
+- [Evolving specifications](https://github.github.com/spec-kit/how-to/evolving-specs.html)
+- [Upgrade guide](https://github.github.com/spec-kit/upgrade.html)
+- [Extension overview](https://github.github.com/spec-kit/extensions/overview.html)
+
+Installation, integrations and persistence guidance was retained from the v2.0 guide reviewed on 5 December 2026. The v2.1 revision adds script usage, a Mermaid workflow and the detailed prompt; it does not reverify external installation instructions. Skill names and extension registration can vary by version. The template has not been exercised end to end with Spec Kit, Codex Cloud or Claude Code Cloud.
