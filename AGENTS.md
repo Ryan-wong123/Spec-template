@@ -252,9 +252,54 @@ Use targeted searches and relevant files; avoid repeatedly loading unchanged doc
 - Do not add production placeholders, fabricated data, mock implementations or disabled checks merely to claim completion. Clearly distinguish intentional fixtures, prototypes and stubs from production functionality.
 - Keep documentation aligned with actual behavior and record consequential design decisions in the appropriate project artifacts.
 
-### Conditional policy discovery
+### Conditional policy discovery and application
 
-Read `.agent/policies/engineering.md` and `testing.md` for implementation. Read `security.md` for security, permissions, external integrations or sensitive data; `ui-ux.md` for user interfaces; `assets.md` for non-code resources; `data.md` for persistent data, ML or migrations; `performance.md` for resource-sensitive or operational work; `release.md` for CI, packaging and deployment. Read overlapping policies when applicable. These are repository conventions, not automatically loaded Spec Kit files. If a policy is missing, apply the root requirements, record the gap and do not invent its content.
+The modular policies under `.agent/policies/` extend the mandatory engineering and verification requirements defined in AGENTS.md.
+
+#### Policy selection
+
+Before planning or implementing a task, identify the project type, affected components, technical requirements, risks and applicable engineering policies.
+
+Read the full contents of each applicable policy before performing the affected work.
+
+| Policy file | When to load |
+| --- | --- |
+| `.agent/policies/engineering.md` | All implementation and technical design work |
+| `.agent/policies/testing.md` | All implementation and verification work |
+| `.agent/policies/security.md` | Security-sensitive functionality, authentication, authorization, permissions, external integrations, untrusted inputs or sensitive data |
+| `.agent/policies/ui-ux.md` | User-facing interfaces, visual design, accessibility and interaction behavior |
+| `.agent/policies/assets.md` | Images, audio, animations, models, fonts, datasets and other non-code resources |
+| `.agent/policies/data.md` | Databases, persistent storage, datasets, data processing, machine learning and migrations |
+| `.agent/policies/performance.md` | Performance-sensitive functionality, resource optimization, scalability, logging, monitoring and operational work |
+| `.agent/policies/release.md` | CI/CD, packaging, distribution, deployment and release preparation |
+
+Engineering and testing policies are mandatory for all implementation tasks. Additional policies are mandatory whenever their subject matter applies.
+
+#### Policy execution
+
+- Apply the relevant policies during specification development, planning, implementation, testing, self-review and acceptance verification.
+- Load multiple policies when a task involves overlapping responsibilities.
+- Incorporate applicable policy requirements into Spec Kit plans, tasks and verification criteria where appropriate.
+- Do not merely acknowledge or summarize a policy without applying its requirements.
+- Do not disregard an applicable policy to reduce context consumption or implementation effort.
+- Reassess policy applicability when changing tasks, features, implementation approaches or project scope.
+- Load newly applicable policies before beginning the affected work.
+- Avoid repeatedly reading unchanged policies when their instructions remain available in context.
+- Verify compliance with applicable policies before marking a task complete.
+- Record unresolved policy violations, missing prerequisites and verification limitations.
+- Do not silently bypass mandatory engineering, security or verification requirements.
+
+#### Policy authority and availability
+
+AGENTS.md defines universal agent behavior, modular policies define specialized engineering standards, and the project constitution and Spec Kit artifacts define project-specific requirements.
+
+Apply these documents together. Resolve material conflicts before implementing affected functionality.
+
+The `.agent/policies/` directory is a custom repository convention and is not automatically loaded by Spec Kit or coding agents.
+
+If an applicable policy is missing or inaccessible, apply the mandatory requirements in AGENTS.md, record the limitation and do not invent the missing policy's contents.
+
+Do not create, modify, delete or weaken policy files solely to make an implementation or verification check pass.
 
 ## 8. Verification and quality gates
 
