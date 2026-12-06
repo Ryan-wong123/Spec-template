@@ -124,10 +124,35 @@ project-root/
 ├── README.md
 ├── AGENTS.md
 ├── CLAUDE.md
-├── .agents/skills/
-├── .claude/skills/
+├── .gitignore
+├── .gitattributes
+├── .agent/
+│   ├── policies/
+│   │   ├── engineering.md
+│   │   ├── testing.md
+│   │   ├── security.md
+│   │   ├── ui-ux.md
+│   │   ├── assets.md
+│   │   ├── data.md
+│   │   ├── performance.md
+│   │   └── release.md
+│   └── prompts/
+│       ├── universal.md
+│       ├── initialize.md
+│       ├── implement.md
+│       ├── resume.md
+│       ├── incremental-change.md
+│       ├── bug-fix.md
+│       ├── review.md
+│       └── finalize.md
+├── .agents/
+│   └── skills/
+├── .claude/
+│   ├── settings.json
+│   └── skills/
 ├── .specify/
-│   ├── memory/constitution.md
+│   ├── memory/
+│   │   └── constitution.md
 │   ├── feature.json
 │   ├── scripts/
 │   └── templates/
@@ -329,10 +354,10 @@ For Codex Cloud or Claude Code cloud sessions:
 ### Cloud session notes
 
 - **Script variant**: initialise Spec Kit with `--script sh` (see section 2) and commit the generated `.specify/scripts/bash/` files with their executable bit. Keep `*.sh text eol=lf` in `.gitattributes` so scripts do not get Windows line endings.
-- **Push first**: a cloud session starts from the pushed branch, so commit, push and merge the specifications and instruction files before starting it. Work one phase per session and review and merge each pull request before the next session.
-- **Git identity**: the cloud environment may commit under its own identity, which AGENTS.md section 10.1 forbids. Provide the owner identity through the environment's settings, for example `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`, and tell the agent in the prompt to use them. If the identity cannot be applied, the agent must report that and not push.
-- **Attribution**: keep `.claude/settings.json` with empty `commit` and `pull request` attribution so Claude Code cloud sessions add no AI footers.
-- **Tests that need services**: a cloud container may not run Docker, PostgreSQL or Redis. Tell the agent to leave such tasks unticked (`[~]`) with the reason, and rely on CI to run them after the push.
+- **Repository state and session continuity**: Ensure the cloud session starts from the intended repository, branch and actual project state, including the latest specifications, instructions and verified progress. When necessary, transfer changes through an authorized commit, branch, pull request, merge or supported patch mechanism. Continue across multiple development phases within the authorized scope when execution limits permit. Work one phase per session and review and merge each pull request before the next session but if user asked for a conitnous implementation until coding agent runs out of usage then do not require a separate session or pull request for every phase. Before switching agents or starting a new workspace, verify that the receiving environment contains the previous session’s actual changes.
+- **Git identity**: Cloud environments may supply identities that are not the authorized owner’s identity. Supply explicitly authorized owner identity through supported environment settings or repository configuration, and verify effective author and committer identities as described in Section 14 and AGENTS.md Section 10.1. Do not assume preconfigured identities are authorized. If the identity cannot be established or applied, preserve permitted work but do not create or publish incorrectly attributed commits.
+- **Attribution**: Keep `.claude/settings.json` with empty `commit` and `pr` attribution settings to suppress optional Claude Code attribution where supported. Mandatory platform attribution, signing and disclosures must not be bypassed.
+- **Tests that need services**: A cloud container may not support Docker, PostgreSQL, Redis or other required services. Leave affected tasks unchecked (`- [ ]`) when mandatory verification cannot be completed. Record the missing prerequisites, checks already performed and remaining verification. Continue independent eligible work where possible. Use an authorized CI workflow or another suitable environment to complete the outstanding checks. Do not mark affected tasks complete until their required verification succeeds.
 
 Cloud interfaces may not expose every CLI skill or runtime feature. When the native command is unavailable, explicitly ask the agent to read the relevant installed skill instructions and follow the existing specifications manually. Do not pretend a skill ran if it did not.
 
@@ -364,16 +389,37 @@ Invoke the installed assess skill with the observed symptoms, reproduction steps
 
 ## 12. Modular policies and reusable prompts
 
-The `.agent/` directory is a custom template convention; AGENTS.md explicitly directs the agent to relevant policies. It is not auto-discovered by Spec Kit.
+The `.agent/` directory is a custom template convention. AGENTS.md explicitly directs coding agents to discover, read and apply the relevant modular policies. These files are not automatically discovered by Spec Kit.
 
-| Policy | Read when applicable |
-| --- | --- |
-| engineering, testing | Implementation |
-| security | Security, permissions, external integrations or sensitive data |
-| ui-ux, assets | Interfaces and non-code resources respectively |
-| data | Persistent data, migrations, ML |
-| performance | Performance and observability |
-| release | CI, packaging and deployment |
+The production-oriented v2.3 policies provide reusable, technology-independent engineering standards covering the software development lifecycle.
+
+| Policy | When to load | Main responsibilities |
+| --- | --- | --- |
+| `engineering.md` | All implementation and technical design work | Architecture, maintainability, dependencies, concurrency, configuration, compatibility and technical debt |
+| `testing.md` | All implementation and verification work | Test planning, regression, integration, advanced testing techniques, verification evidence and acceptance gates |
+| `security.md` | Security-sensitive functionality, permissions, integrations, untrusted inputs or sensitive data | Threat modelling, secure development, authentication, authorization, privacy, supply chain and vulnerability management |
+| `ui-ux.md` | User-facing interfaces and interaction design | Design systems, usability, responsive layouts, accessibility, internationalization and visual verification |
+| `assets.md` | Non-code resources | Asset generation, acquisition, licensing, provenance, optimization, integration and runtime verification |
+| `data.md` | Persistent storage, datasets, data processing, ML or migrations | Data governance, schema evolution, integrity, recovery, reproducibility and model lifecycle |
+| `performance.md` | Performance-sensitive functionality or operational work | Benchmarking, profiling, resource budgets, capacity, resilience and observability |
+| `release.md` | CI/CD, packaging, distribution, deployment or release preparation | Build integrity, artifact provenance, rollout strategies, publication authorization, rollback and operational verification |
+
+### Policy application
+
+Engineering and testing policies are mandatory for implementation. Additional policies become mandatory whenever their subject matter applies.
+
+The agent must:
+
+- Identify and read applicable policies before planning or implementing affected work.
+- Apply overlapping policies where necessary.
+- Incorporate applicable requirements into Spec Kit plans, tasks and acceptance criteria.
+- Reassess policy applicability when the task, feature, implementation approach or project scope changes.
+- Verify applicable policy compliance before marking tasks complete.
+- Record missing prerequisites, unresolved violations and verification limitations.
+
+Advanced engineering practices must be applied proportionately to project scope, complexity, requirements and risk. The presence of a practice in a policy does not automatically authorize additional infrastructure, dependencies, services or unrelated functionality.
+
+The policies are agent-driven instructions rather than independently enforced executable controls. Existing project-specific tests and applicable quality gates remain necessary.
 
 Prompts are under `.agent/prompts/`: universal, initialize, implement, resume, incremental-change, bug-fix, review, finalize. Ask the agent to read the relevant file and provide your request. Do not assume these are native slash commands.
 
@@ -385,7 +431,7 @@ Record the reviewed CLI and extension versions for reproducibility. Consult the 
 
 Before relying on the template, test in a disposable repository: initialize Spec Kit; confirm both agents read AGENTS.md and applicable policies; create a small feature; implement and verify a task; confirm its checkbox persists; extend the same feature without generating duplicates; exercise a bug fix; verify a deliberately failed check stays open; resume from a transferred workspace or branch; inspect authorized commit metadata. Validate unavailable checks are reported honestly. Repeat in your actual cloud environments. These smoke tests are not pre-executed by this template.
 
-## 15. Agent-driven policy validation
+## 14. Agent-driven policy validation
 
 This template uses agent-driven validation through AGENTS.md rather than requiring dedicated Python validation or Git identity setup scripts.
 
@@ -406,9 +452,19 @@ Coding agents are responsible for performing the applicable checks using their e
 
 ### Git identity verification
 
-The repository owner must provide or configure an authorized Git identity.
+The repository owner must provide or configure an explicitly authorized Git identity. When repository-local configuration is necessary, use the following native Git commands with the owner's actual authorized name and email:
 
-Refer to Section 11 for repository-local Git configuration instructions.
+```bash
+git config --local user.name "YOUR_AUTHORIZED_NAME"
+git config --local user.email "YOUR_AUTHORIZED_EMAIL"
+git config --local author.name "YOUR_AUTHORIZED_NAME"
+git config --local author.email "YOUR_AUTHORIZED_EMAIL"
+git config --local committer.name "YOUR_AUTHORIZED_NAME"
+git config --local committer.email "YOUR_AUTHORIZED_EMAIL"
+git config --local user.useConfigOnly true
+```
+
+Do not infer identity information from previous commits or assume that the cloud environment's default Git identity is authorized. Existing correct identity settings do not need to be reconfigured unnecessarily.
 
 Before committing, the agent must verify the effective identities:
 
@@ -464,7 +520,7 @@ Git identity configuration does not authenticate the agent to GitHub or override
 
 Additional automated enforcement, such as CI/CD quality gates or Git hooks, may be introduced when appropriate and explicitly authorized.
 
-## 14. Official references
+## 15. Official references
 
 - [Spec Kit repository](https://github.com/github/spec-kit)
 - [Installation guide](https://github.github.com/spec-kit/installation.html)
@@ -481,4 +537,4 @@ Additional automated enforcement, such as CI/CD quality gates or Git hooks, may 
 - [Upgrade guide](https://github.github.com/spec-kit/upgrade.html)
 - [Extension overview](https://github.github.com/spec-kit/extensions/overview.html)
 
-Installation, integrations and persistence guidance was retained from the v2.0 guide reviewed on 5 December 2026. Installation, integration and persistence guidance was retained from the previously reviewed Spec Kit documentation. This revision uses agent-driven policy validation, native Git identity verification, a Mermaid development workflow and detailed reusable prompts. Dedicated template validation and Git identity setup scripts are not required. Skill names and extension registration may vary by installed version. The template has not been exercised end to end with Spec Kit, Codex Cloud or Claude Code Cloud.
+This template uses agent-driven policy validation, native Git identity verification, production-oriented modular policies, a Mermaid development workflow and reusable development prompts. Dedicated template validation and Git identity setup scripts are not required. Spec Kit installation, skill names and extension registration may vary by installed version. Preserve customized instructions and living artifacts when upgrading. This template has not been exercised end to end with Spec Kit, Codex Cloud or Claude Code Cloud.

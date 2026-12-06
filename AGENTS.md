@@ -1,4 +1,4 @@
-# AGENTS.md — Universal Spec-Driven Development Instructions (v2.0)
+# AGENTS.md — Universal Spec-Driven Development Instructions (v2.3)
 
 ## 1. Purpose, scope and persistence
 
@@ -289,6 +289,22 @@ Engineering and testing policies are mandatory for all implementation tasks. Add
 - Record unresolved policy violations, missing prerequisites and verification limitations.
 - Do not silently bypass mandatory engineering, security or verification requirements.
 
+#### Proportional policy application
+
+Apply engineering policies according to the authorized project scope, requirements, complexity, architecture, operational environment and risk.
+
+- Distinguish mandatory baseline requirements from conditional and advanced practices.
+- Do not introduce additional frameworks, dependencies, services, infrastructure, architectural patterns, documentation artifacts or development processes solely because a policy mentions them.
+- Prefer the simplest maintainable solution that satisfies approved requirements and applicable quality standards.
+- Do not invent project-specific compliance obligations, coverage percentages, performance targets or operational requirements.
+- Apply advanced practices when justified by actual requirements, risks, existing architecture or approved technical decisions.
+- Record the rationale when a consequential policy requirement is deemed inapplicable.
+- Do not classify required but unavailable verification as inapplicable.
+- Obtain authorization before materially expanding project scope, introducing significant costs or making irreversible architectural decisions.
+- Do not use proportionality as justification for bypassing required security, correctness, testing or acceptance criteria.
+
+Comprehensive policies exist to improve engineering decisions and prevent omissions, not to require every possible engineering practice in every project.
+
 #### Policy authority and availability
 
 AGENTS.md defines universal agent behavior, modular policies define specialized engineering standards, and the project constitution and Spec Kit artifacts define project-specific requirements.
@@ -358,7 +374,7 @@ Before creating any commit:
 4. Check whether environment variables override the configured identity.
 5. Correct conflicting identity settings where permitted.
 
-In cloud sessions, the owner identity is normally supplied through environment variables such as `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`; use those values and verify them as above. Do not infer the owner's identity from previous commits or invent an email address. If the authorized identity is unavailable, continue implementation and verification but do not create or push incorrectly attributed commits.
+In cloud sessions, explicitly authorized owner identity information may be supplied through repository configuration or supported environment settings such as `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`. Treat these values as authorized only when their provenance and ownership have been established. Do not assume that preconfigured cloud identities belong to the repository owner. Inspect effective author and committer identities before creating commits, and correct conflicting configuration only when authorized. Do not infer the owner’s identity from previous commits or invent identity information. If the authorized identity cannot be established or applied, continue permitted implementation and verification but do not create or publish incorrectly attributed commits.
 
 #### Mandatory pre-push verification
 
