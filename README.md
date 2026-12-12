@@ -4,7 +4,7 @@ A reusable, specification-driven workflow for Codex, Claude Code and other compa
 
 ## 1. Quick start
 
-1. Install Spec Kit and initialize it in your project repository.
+1. Install Spec Kit, then initialize it in your project repository with `scripts/setup-speckit.ps1` or `scripts/setup-speckit.sh` (Section 2), which installs the core skills and the required bug workflow together.
 2. Copy the template files into the repository root, including `.agent/`, `AGENTS.md` and `CLAUDE.md`. Merge existing instructions, settings and ignore rules rather than overwriting them.
 3. Add your project requirements and reference materials.
 4. Generate and review the constitution, specification, plan and task checklist using Spec Kit.
@@ -33,16 +33,16 @@ If `specify` is not found, run `uv tool update-shell` and reopen your terminal. 
 
 ### New project
 
-Choose one integration to initialize the project:
+Choose one integration to initialize the project. The `--extension bug` flag is required; it installs the bug workflow with the core skills (or use the setup script below):
 
 ```sh
-specify init my-project --integration codex
+specify init my-project --integration codex --extension bug
 ```
 
 Or:
 
 ```sh
-specify init my-project --integration claude
+specify init my-project --integration claude --extension bug
 ```
 
 Then enter the new directory:
@@ -56,13 +56,13 @@ cd my-project
 Run from the repository root, after saving existing changes:
 
 ```sh
-specify init --here --integration codex
+specify init --here --integration codex --extension bug
 ```
 
 Or:
 
 ```sh
-specify init --here --integration claude
+specify init --here --integration claude --extension bug
 ```
 
 Review any merge or overwrite prompts. Do not use `--force` blindly. For a non-interactive setup, add `--non-interactive` after reviewing the defaults. For projects that will also run in Linux or cloud sessions, add `--script sh` so the installed Spec Kit scripts are bash scripts (`.specify/scripts/bash/`), which run on Linux, macOS and Git Bash, instead of PowerShell scripts that a cloud container may not have. Use `--script py` if you specifically want Python scripts across platforms. If the local agent executable is absent because you are preparing a cloud-only repository, `--ignore-agent-tools` can skip the executable check; it does not install the coding agent itself.
@@ -83,9 +83,25 @@ Run `specify integration list` to inspect integrations (consult `specify integra
 
 The Codex integration places skills under `.agents/skills/`; Claude Code uses `.claude/skills/`. Commit the generated project configuration, skills and specifications needed by both agents. Do not commit credentials or local secrets.
 
-### Install the bundled bug workflow
+### Install everything in one step (required)
 
-From an initialized project, run:
+This template always installs 12 skills together: the 9 core Spec Kit skills plus the bug workflow (`/speckit-bug-assess`, `/speckit-bug-fix`, `/speckit-bug-test`). The bug workflow is not optional. Setup is a single one-time command, the setup script below, which runs `specify init ... --extension bug`, installs any additional integrations, and then verifies that all three bug skills exist for each integration. If any are missing, it fails loudly and setup is not complete. Do not use a bare `specify init`. Run the script once from the repository root (after copying this template in, including `scripts/`):
+
+```powershell
+# Windows / PowerShell
+scripts\setup-speckit.ps1 -Integrations claude,codex
+```
+
+```sh
+# macOS / Linux / Git Bash
+scripts/setup-speckit.sh --integrations claude,codex
+```
+
+Use `-NoInit` / `--no-init` only if the repository was already initialized; the script then installs the bug extension if it is absent. Nothing re-checks on later sessions.
+
+### Manual equivalent (only if you cannot run the script)
+
+Always include the bug extension. On Spec Kit versions whose `specify init` lacks `--extension`, run this from the initialized project:
 
 ```sh
 specify extension add bug
